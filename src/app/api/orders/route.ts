@@ -224,6 +224,10 @@ export async function POST(request: NextRequest) {
             })),
           );
 
+          // 重算订单金额（含服务费/VAT：withVat=true 时 total = net × 1.17）
+          // ⚠️ 新开单也要重算 —— create 时只写了 subtotal/totalPrice，未计 VAT
+          await recalcOrderTotals(tx, newOrder.id);
+
           return newOrder;
         });
         break;
