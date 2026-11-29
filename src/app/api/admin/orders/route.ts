@@ -184,6 +184,8 @@ export async function POST(request: NextRequest) {
     // 票面语言：记下这次建单时后台界面用的语言，自动出单/小票按它渲染。
     // 规则见 docs/playbooks/print-language.md
     const ticketLocale = resolveTicketLocale(body.locale, request);
+    // withVat：admin 代下单时由勾选框决定（默认 false，不像客户端英文界面那样自动加）
+    const withVat = body.withVat === true;
     const payMethod: "CASH" | "PROMPTPAY" = body.method === "CASH" ? "CASH" : "PROMPTPAY";
 
     // 补录日期：可选；只能是过去（60 秒容差），不能是未来
@@ -246,6 +248,7 @@ export async function POST(request: NextRequest) {
               customerPhone: body.customerPhone || "",
               subtotal,
               totalPrice: subtotal,
+              withVat,
               note: note || null,
               orderType: type,
               locale: ticketLocale,

@@ -1864,6 +1864,8 @@ function CreateOrderModal({
   const [tableCode, setTableCode] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [backdate, setBackdate] = useState(false);
+  // 是否含服务费 10% + VAT 7%（admin 代下单勾选决定，默认 false）
+  const [withVat, setWithVat] = useState(false);
   // 弹窗内持久错误（不会像顶部 toast 那样闪没）
   const [saveErr, setSaveErr] = useState('');
   // datetime-local；max = 现在（本地时区），未来直接被前端挡住
@@ -1958,6 +1960,8 @@ function CreateOrderModal({
         method: paidNow ? payMethod : undefined,
         // 票面语言：当前后台界面语言 —— 自动出单/小票按它渲染
         locale,
+        // 是否含服务费 10% + VAT 7%（admin 代下单勾选决定，默认 false）
+        withVat,
       });
       onCreated();
     } catch (e: any) {
@@ -2204,9 +2208,36 @@ function CreateOrderModal({
       )}
 
       {rows.length > 0 && (
-        <p className="mt-3 text-right text-sm font-semibold text-neutral-800">
-          {t('adminOrders.subtotal')} ฿{subtotal.toFixed(2)}
-        </p>
+        <div className="mt-3 space-y-1">
+          {/* 服务费 + VAT 勾选（admin 代下单默认不勾，勾了加 17%） */}
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={withVat}
+              onChange={(e) => setWithVat(e.target.checked)}
+              className="h-4 w-4 accent-primary-700"
+            />
+            <span className="text-neutral-700">
+              {t('adminOrders.withVatLabel')}
+              <span className="ml-1 text-xs text-neutral-500">(+17%)</span>
+            </span>
+          </label>
+
+          <p className="text-right text-sm font-semibold text-neutral-800">
+            {t('adminOrders.subtotal')} ฿{subtotal.toFixed(2)}
+          </p>
+          {withVat && (
+            <p className="text-right text-xs text-neutral-600">
+              {t('adminOrders.serviceCharge')} ฿{(subtotal * 0.10).toFixed(2)}
+              {' · '}
+              {t('adminOrders.vat')} ฿{(subtotal * 0.07).toFixed(2)}
+            </p>
+          )}
+          <p className="text-right text-base font-bold text-primary-700">
+            {t('adminOrders.totalPrice')} ฿
+            {(withVat ? subtotal * 1.17 : subtotal).toFixed(2)}
+          </p>
+        </div>
       )}
 
       {saveErr && (

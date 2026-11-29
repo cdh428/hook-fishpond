@@ -54,6 +54,11 @@ export async function POST(request: NextRequest) {
     // 规则见 docs/playbooks/print-language.md
     const ticketLocale = resolveTicketLocale(body.locale, request);
 
+    // withVat 判断：
+    // - 客户端下单（body 没传 withVat）：reqLocale === 'en' 自动加（英文界面）
+    // - admin 代下单（body 显式传 withVat）：勾选框决定（默认 false）
+    const withVat = body.withVat !== undefined ? body.withVat : reqLocale === 'en';
+
     // ⚠️ 2026-11-17：闭店日（周一/法定假日）不再阻止下单。
     // 用户明确「实际有客户来还是会营业」，闭店日只是通知，不阻止任何操作。
     // isClosedDate 仍保留给通知用途（页脚/日历/日报标注）。
@@ -177,6 +182,7 @@ export async function POST(request: NextRequest) {
               customerPhone,
               subtotal,
               totalPrice: subtotal,
+              withVat,
               note: note || null,
               orderType,
               settlementMode,

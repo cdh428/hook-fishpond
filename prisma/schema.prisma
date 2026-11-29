@@ -483,7 +483,11 @@ model Order {
   bookings      Booking[]
   weighings     Weighing[]
   subtotal      Float         // 菜品小计（不含渔获、不含折扣）
-  totalPrice    Float         // 应付净额 = subtotal + fishCharge − discountAmount
+  totalPrice    Float         // 应付净额 = subtotal + fishCharge − discountAmount + serviceCharge + vat
+  // ----- 服务费 + 税金（英文界面下单自动加，admin 代下单手动勾选） -----
+  withVat      Boolean @default(false) // 是否含 VAT + 服务费（英文界面下单=true，admin 代下单=勾选决定）
+  serviceCharge Float  @default(0)     // 服务费 10%（gross × 0.10，仅 withVat=true 时非零）
+  vat           Float  @default(0)     // 税金 7%（gross × 0.07，仅 withVat=true 时非零）
   note          String?
   orderType     OrderType     @default(DINE_IN)
   // 外带：顾客指定的取餐时间（堂食为空）。后厨据此排单，小票上也会打出来。

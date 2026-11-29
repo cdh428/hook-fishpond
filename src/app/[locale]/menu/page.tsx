@@ -931,6 +931,13 @@ export default function MenuPage() {
         </div>
       )}
 
+      {/* 英文界面专属：提示价格不含服务费 + VAT（客户端英文下单自动 +17%） */}
+      {locale === 'en' && (
+        <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800">
+          Price is exclude service Charge 10% and VAT 7%.
+        </p>
+      )}
+
       {/* Table picker */}
       <TablePicker
         open={showPicker}

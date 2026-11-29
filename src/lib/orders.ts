@@ -134,6 +134,9 @@ export interface OrderTotals {
   gross: number;
   discountAmount: number;
   totalPrice: number;
+  serviceCharge?: number;
+  vat?: number;
+  withVat?: boolean;
 }
 
 /** 纯函数：由各项输入算出订单全部金额 */
@@ -144,6 +147,7 @@ export function computeOrderTotals(input: {
   discountValue: number;
   includedKg?: number;
   pricePerKg?: number;
+  withVat?: boolean; // 是否含 VAT + 服务费（英文界面下单=true，admin 代下单=勾选决定）
 }): OrderTotals {
   const subtotal = round2(input.subtotal);
   const fishWeightKg = round2(Math.max(0, input.fishWeightKg));
@@ -153,13 +157,23 @@ export function computeOrderTotals(input: {
   });
   const gross = round2(subtotal + fishCharge);
   const discountAmount = discountAmountFor(gross, input.discountType, input.discountValue);
+
+  // 服务费 + 税金：仅 withVat=true 时计算（英文界面下单或 admin 勾选）
+  const net = round2(gross - discountAmount); // 折扣后的净额
+  const withVat = input.withVat || false;
+  const serviceCharge = withVat ? round2(net * 0.10) : 0; // 服务费 10%
+  const vat = withVat ? round2(net * 0.07) : 0; // 税金 7%
+
   return {
     subtotal,
     fishWeightKg,
     fishCharge,
     gross,
     discountAmount,
-    totalPrice: round2(gross - discountAmount),
+    totalPrice: round2(net + serviceCharge + vat), // 应付总额 = 净额 + 服务费 + 税金
+    serviceCharge,
+    vat,
+    withVat,
   };
 }
 
@@ -169,7 +183,7 @@ type Tx = Prisma.TransactionClient;
 export async function recalcOrderTotals(tx: Tx, orderId: string): Promise<OrderTotals> {
   const order = await tx.order.findUnique({
     where: { id: orderId },
-    select: { discountType: true, discountValue: true },
+    select: { discountType: true, discountValue: true, withVat: true },
   });
   if (!order) throw new Error("ORDER_NOT_FOUND");
 
@@ -198,7 +212,12 @@ export async function recalcOrderTotals(tx: Tx, orderId: string): Promise<OrderT
     order.discountType as DiscountTypeValue,
     order.discountValue,
   );
-  const totalPrice = round2(gross - discountAmount);
+  // 服务费 + 税金：仅 withVat=true 时计算（英文界面下单自动加，admin 代下单勾选）
+  const net = round2(gross - discountAmount);
+  const withVat = order.withVat || false;
+  const serviceCharge = withVat ? round2(net * 0.10) : 0;
+  const vat = withVat ? round2(net * 0.07) : 0;
+  const totalPrice = round2(net + serviceCharge + vat);
 
   const totals = {
     subtotal,
@@ -207,6 +226,9 @@ export async function recalcOrderTotals(tx: Tx, orderId: string): Promise<OrderT
     gross,
     discountAmount,
     totalPrice,
+    serviceCharge,
+    vat,
+    withVat,
   };
 
   await tx.order.update({
@@ -216,6 +238,8 @@ export async function recalcOrderTotals(tx: Tx, orderId: string): Promise<OrderT
       fishWeightKg: totals.fishWeightKg,
       fishCharge: totals.fishCharge,
       discountAmount: totals.discountAmount,
+      serviceCharge: totals.serviceCharge,
+      vat: totals.vat,
       totalPrice: totals.totalPrice,
     },
   });

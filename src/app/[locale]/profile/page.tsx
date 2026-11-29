@@ -55,6 +55,10 @@ export default function ProfilePage() {
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const [activeTab, setActiveTab] = useState<'bookings' | 'orders'>('bookings');
+  // LINE 跳转中（点 LINE 按钮后 300ms 内显示"正在跳转"，消除弹窗突然消失的突兀感）
+  const [lineRedirecting, setLineRedirecting] = useState(false);
+  // 登录成功 Toast（LINE 回跳后显示）
+  const [toast, setToast] = useState('');
 
   // 手机号 OTP 两步流程（方案 A P2/P3）：步骤 phone=输手机号 / otp=输验证码 / done=登录完成
   const [otpStep, setOtpStep] = useState<'phone' | 'otp'>('phone');
@@ -608,21 +612,7 @@ export default function ProfilePage() {
                   {otpBusy ? t('common.loading') : t('authOtp.getOtp')}
                 </button>
 
-                <div className="flex items-center gap-3 text-xs text-neutral-400">
-                  <span className="h-px flex-1 bg-neutral-200" />
-                  {t('authLine.orPhone')}
-                  <span className="h-px flex-1 bg-neutral-200" />
-                </div>
-
-                <button
-                  onClick={() => loginWithLine(locale)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#06C755] py-3 text-sm font-semibold text-white transition hover:brightness-95"
-                >
-                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M19.365 9.845c0 4.11-3.676 7.44-8.203 7.44-.976 0-1.913-.154-2.787-.435a.5.5 0 00-.348-.014l-2.06.663a.5.5 0 01-.65-.607l.517-1.83a.5.5 0 00-.115-.49C4.016 13.6 3.34 11.79 3.34 9.845c0-4.11 3.676-7.44 8.203-7.44s7.822 3.33 7.822 7.44zM8.06 7.61h-1.1a.28.28 0 00-.28.28v4.44c0 .155.125.28.28.28h1.1a.28.28 0 00.28-.28V7.89a.28.28 0 00-.28-.28zm5.856 0h-1.1a.28.28 0 00-.28.28v2.638L10.53 7.7a.28.28 0 00-.233-.125l-1.13.005a.28.28 0 00-.28.28v4.47c0 .155.125.28.28.28h1.1a.28.28 0 00.28-.28V9.69l2.008 2.55a.28.28 0 00.221.107h.04l1.117-.005a.28.28 0 00.28-.28V7.89a.28.28 0 00-.28-.28zm3.006 3.097h-1.928V7.89a.28.28 0 00-.28-.28h-1.1a.28.28 0 00-.28.28v4.44c0 .077.03.146.08.198a.279.279 0 00.2.082h3.308a.28.28 0 00.28-.28v-1.345a.28.28 0 00-.28-.28z" />
-                  </svg>
-                  {t('authLine.continueWithLine')}
-                </button>
+                {/* LINE 登录在卡片上直接可用（整页跳转，回跳即登录），不在此弹窗重复 */}
               </div>
             )}
 

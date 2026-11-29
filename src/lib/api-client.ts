@@ -769,6 +769,8 @@ export async function createAdminOrder(input: {
   method?: 'CASH' | 'PROMPTPAY';
   /** 票面语言：小票/自动出单按它渲染 */
   locale?: string;
+  /** 是否含服务费 10% + VAT 7%（admin 代下单勾选决定，默认 false） */
+  withVat?: boolean;
 }): Promise<any> {
   return request<any>('/api/admin/orders', {
     method: 'POST',

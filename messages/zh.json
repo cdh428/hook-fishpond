@@ -995,7 +995,11 @@
     "paidNow": "已当场收款",
     "reopenOrder": "退回未结账",
     "reopenConfirm": "确认把订单 {order} 退回未结账？已收的金额和流水保持不变，之后可以继续加菜并补收差额。",
-    "reopenedToast": "已退回未结账（已收金额不变）"
+    "reopenedToast": "已退回未结账（已收金额不变）",
+    "withVatLabel": "含服务费 10% + VAT 7%",
+    "serviceCharge": "服务费",
+    "vat": "税金",
+    "totalPrice": "应付总额"
   },
   "printLabels": {
     "brandSub": "泰国 · 垂钓 · 美食",

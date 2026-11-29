@@ -209,6 +209,18 @@ export default function OrderDetailPage() {
               <span className="font-medium text-error-600">−฿{order.discountAmount}</span>
             </div>
           )}
+          {order.serviceCharge > 0 && (
+            <div className="flex justify-between">
+              <span className="text-neutral-500">{t('adminOrders.serviceCharge')} (10%)</span>
+              <span className="font-medium">฿{order.serviceCharge}</span>
+            </div>
+          )}
+          {order.vat > 0 && (
+            <div className="flex justify-between">
+              <span className="text-neutral-500">{t('adminOrders.vat')} (7%)</span>
+              <span className="font-medium">฿{order.vat}</span>
+            </div>
+          )}
           <div className="flex justify-between border-t border-neutral-100 pt-2">
             <span className="font-semibold text-neutral-900">{t('payment.total')}</span>
             <span className="text-xl font-bold text-accent-600">฿{order.totalPrice}</span>

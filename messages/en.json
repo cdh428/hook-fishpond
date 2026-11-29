@@ -995,7 +995,11 @@
     "paidNow": "Collected on the spot",
     "reopenOrder": "Reopen (unsettle)",
     "reopenConfirm": "Reopen order {order}? Collected amounts and payment records stay unchanged; you can keep adding items and collect the difference later.",
-    "reopenedToast": "Reopened as unsettled (collected amount unchanged)"
+    "reopenedToast": "Reopened as unsettled (collected amount unchanged)",
+    "withVatLabel": "Add service charge 10% + VAT 7%",
+    "serviceCharge": "Service Charge",
+    "vat": "VAT",
+    "totalPrice": "Total"
   },
   "printLabels": {
     "brandSub": "Thailand · Fishing · Dining",
