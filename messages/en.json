@@ -236,7 +236,8 @@
     "itemGone": "Some items are unavailable, please reselect",
     "loadOptionsFailed": "Failed to load options, please retry",
     "orderNotePlaceholder": "Order note, e.g. drinks first, pack separately…",
-    "mergedBanner": "Added to this table's bill — settle together"
+    "mergedBanner": "Added to this table's bill — settle together",
+    "printReceipt": "Print Receipt"
   },
   "payment": {
     "title": "Select Payment Method",

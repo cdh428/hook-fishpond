@@ -144,7 +144,12 @@ export default function CartPage() {
     (s, i) => s + lineUnitPrice(i) * i.quantity,
     0,
   );
-  const total = bookingTotal + foodSubtotal;
+  // 英文界面加服务费 10% + VAT 7%（与后端 withVat 逻辑一致）
+  const subtotal = bookingTotal + foodSubtotal;
+  const isVat = locale === 'en';
+  const serviceCharge = isVat ? subtotal * 0.10 : 0;
+  const vat = isVat ? subtotal * 0.07 : 0;
+  const total = isVat ? subtotal + serviceCharge + vat : subtotal;
   const itemCount = foodCart.length + bookingCart.length;
 
   const editLine = foodCart.find((f) => f.lineId === editLineId) || null;
@@ -564,7 +569,7 @@ export default function CartPage() {
           </div>
 
           {/* Price Summary */}
-          <div className="rounded-xl bg-white p-4 shadow-md">
+          <div id="price-summary" className="rounded-xl bg-white p-4 shadow-md">
             {bookingTotal > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <span className="text-neutral-500">
@@ -580,17 +585,94 @@ export default function CartPage() {
               </div>
             )}
             <div className="mt-3 border-t border-neutral-100 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-neutral-900">
-                  {t('payment.total')}
-                </span>
-                <span className="text-xl font-bold text-accent-600">
-                  ฿{total}
-                </span>
-              </div>
+              {/* 英文界面：逐项显示 Subtotal + Service Charge + VAT = Total */}
+              {isVat ? (
+                <>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-500">Subtotal</span>
+                    <span className="font-medium">฿{subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-sm">
+                    <span className="text-neutral-500">
+                      Service Charge (10%)
+                    </span>
+                    <span className="font-medium">
+                      ฿{serviceCharge.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-sm">
+                    <span className="text-neutral-500">VAT (7%)</span>
+                    <span className="font-medium">฿{vat.toFixed(2)}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-neutral-200 pt-2">
+                    <span className="font-semibold text-neutral-900">
+                      Total Price
+                    </span>
+                    <span className="text-xl font-bold text-accent-600">
+                      ฿{total.toFixed(2)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-neutral-900">
+                    {t('payment.total')}
+                  </span>
+                  <span className="text-xl font-bold text-accent-600">
+                    ฿{total}
+                  </span>
+                </div>
+              )}
               <p className="mt-2 text-[11px] leading-relaxed text-neutral-400">
                 {t('cart.fishChargeNotice')}
               </p>
+              {/* 打印按钮：只打印金额明细（新窗口，干净可控） */}
+              <button
+                onClick={() => {
+                  const content = document.getElementById('price-summary')?.innerHTML;
+                  if (!content) return;
+                  const win = window.open('', '_blank');
+                  if (!win) return;
+                  win.document.write(`
+                    <html><head><title>Receipt</title>
+                    <style>
+                      body { font-family: system-ui, sans-serif; padding: 24px; max-width: 400px; margin: 0 auto; color: #171717; }
+                      .rounded-xl { border: 1px solid #e5e5e5; padding: 20px; border-radius: 12px; }
+                      .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
+                      .flex { display: flex; } .items-center { align-items: center; }
+                      .justify-between { justify-content: space-between; }
+                      .text-sm { font-size: 14px; } .font-medium { font-weight: 500; }
+                      .text-neutral-500 { color: #737373; } .text-neutral-900 { color: #171717; }
+                      .text-neutral-400 { color: #a3a3a3; font-size: 11px; line-height: 1.5; }
+                      .text-accent-600 { color: #16a34a; }
+                      .text-xl { font-size: 20px; } .font-bold { font-weight: 700; }
+                      .font-semibold { font-weight: 600; }
+                      .border-t { border-top: 1px solid #e5e5e5; } .pt-3 { padding-top: 12px; }
+                      .pt-2 { padding-top: 8px; } .border-neutral-200 { border-color: #d4d4d4; }
+                      .border-neutral-100 { border-color: #f5f5f5; }
+                      button { display: none; }
+                    </style></head><body>${content}</body></html>
+                  `);
+                  win.document.close();
+                  win.print();
+                }}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+              >
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                  />
+                </svg>
+                {t('cart.printReceipt')}
+              </button>
             </div>
           </div>
 
